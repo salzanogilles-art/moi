@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche SAV Chantier</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { background: #e2e8f0; color: #1e293b; margin: 0; padding: 15px; }
+  .page { max-width: 850px; margin: auto; background: #fff; padding: 25px; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+  h1 { margin: 0; color: #1e3a8a; font-size: 20px; text-transform: uppercase; }
+  h2 { background: #1e3a8a; color: #fff; font-size: 14px; padding: 6px 10px; border-radius: 4px; margin: 18px 0 10px; text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .field { display: flex; flex-direction: column; margin-bottom: 8px; }
+  label { font-weight: bold; font-size: 12px; margin-bottom: 3px; color: #334155; }
+  input[type="text"], input[type="date"], select, textarea { padding: 7px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; width: 100%; background: #f8fafc; }
+  textarea { min-height: 65px; resize: vertical; }
+
+  /* Photos classiques */
+  .photo-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; background: #f8fafc; }
+  .photo-box h3 { margin: 0 0 8px; font-size: 13px; color: #1e3a8a; text-align: center; }
+  .img-zone { position: relative; width: 100%; height: 200px; background: #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 8px; }
+  .img-zone img { width: 100%; height: 100%; object-fit: contain; display: none; }
+  .img-zone span { font-size: 12px; color: #64748b; }
+  .btn-del-photo { position: absolute; top: 6px; right: 6px; background: #ef4444; color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; font-size: 14px; font-weight: bold; cursor: pointer; display: none; align-items: center; justify-content: center; padding: 0; box-shadow: 0 1px 4px rgba(0,0,0,.3); z-index: 2; }
+  .btn-photo { display: block; background: #2563eb; color: #fff; text-align: center; padding: 8px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; margin-bottom: 8px; }
+  input[type="file"] { display: none; }
+  /* Photo A4 */
+  .a4-section { margin-top: 20px; }
+  .a4-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; background: #f8fafc; }
+  .img-zone-a4 { position: relative; width: 100%; max-width: 550px; aspect-ratio: 210 / 297; margin: 0 auto 10px; background: #e2e8f0; border: 1px dashed #94a3b8; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .img-zone-a4 img { width: 100%; height: 100%; object-fit: contain; display: none; }
+  .img-zone-a4 span { font-size: 13px; color: #64748b; text-align: center; padding: 15px; }
+
+  /* Cases a cocher et signatures */
+  .checks { display: flex; gap: 15px; flex-wrap: wrap; background: #f8fafc; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 12px; }
+  .checks label { display: flex; align-items: center; gap: 6px; font-weight: normal; cursor: pointer; margin-bottom: 0; }
+  .checks input[type="checkbox"] { width: auto; margin: 0; }
+  .sign-box { border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; padding: 8px; }
+  .sign-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #334155; margin-bottom: 5px; }
+  .btn-clear-sign { background: #cbd5e1; color: #1e293b; border: none; padding: 3px 8px; border-radius: 3px; font-size: 11px; cursor: pointer; font-weight: normal; }
+  canvas.sign-pad { width: 100%; height: 110px; background: #fff; border: 1px dashed #94a3b8; border-radius: 4px; touch-action: none; cursor: crosshair; display: block; }
+
+  /* Boutons d'action */
+  .actions { text-align: center; margin-top: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  button.main { background: #1e3a8a; color: #fff; border: none; padding: 12px 22px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  button.sec { background: #64748b; color: #fff; border: none; padding: 12px 22px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .print-help { font-size: 12px; color: #475569; text-align: center; margin-top: 10px; background: #f1f5f9; padding: 8px; border-radius: 4px; }
+@media print {
+   .actions, .print-help { display: none !important; }
+  /* Masque tout le bloc photo + descriptifs si aucune image n'est chargée */
+  .photo-box:not(:has(img[src]:not([src=""]))) {
+    display: none !important;
+  }
+
+  /* Optionnel : masque aussi le titre "3. Reportage photographique" si AUCUNE des 6 photos n'est présente */
+  h2:has(+ .photo-grid:not(:has(img[src]:not([src=""])))) {
+    display: none !important;
+
+    }
+    .checks input[type="checkbox"]:checked {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 1px solid #1e293b;
+      background: #1e293b;
+      position: relative;
+      vertical-align: middle;
+    }
+    .checks input[type="checkbox"]:checked::after {
+      content: "✓";
+      color: #fff;
+      font-size: 10px;
+      line-height: 10px;
+      position: absolute;
+      left: 1px;
+      top: 0;
+    }
+    h2 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    input, select, textarea { border: none; border-bottom: 1px solid #cbd5e1; background: transparent; padding-left: 0; }
+    canvas.sign-pad { border: none; }
+
+    .a4-section.has-photo {
+      break-before: page;
+      page-break-before: always;
+      margin-top: 0;
+    }
+    .a4-section.no-photo {
+      display: none !important;
+    }
+    .a4-box {
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    .img-zone-a4 {
+      max-width: 100%;
+      width: 100%;
+      height: 245mm;
+      border: none;
+      background: transparent;
+    }
+  }
+  @media(max-width: 600px) {
+    .grid, .photo-grid { grid-template-columns: 1fr; }
+  }
+
+  .photo-title { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; }
+  .photo-title-input { width: 58%; min-width: 120px; padding: 3px 5px; border: 1px solid #cbd5e1; border-radius: 3px; background: #fff; font-size: 13px; font-weight: bold; color: #1e3a8a; }
+  @media print {
+    .photo-title-input { border: none; border-bottom: 1px solid #cbd5e1; border-radius: 0; background: transparent; }
+  }
+
+</style>
+</head>
+<body>
+ 
+<div class="page">
+<header>
+  <div>
+    <h1>Fiche d'Intervention SAV</h1>
+    <small>Constat de chantier \&amp; Levée de réserves</small>
+  </div>
+  
+  <div style="display:flex; gap:10px; align-items:flex-end;">
+    <div class="field">
+      <label>N° SAV</label>
+      <input type="text" id="num_sav" placeholder="2026-11-01">
+      <script>
+        (function() {
+          var d = new Date();
+          var annee = d.getFullYear();
+          var mois = String(d.getMonth() + 1).padStart(2, '0');
+          document.getElementById('num_sav').value = annee + '-' + mois + '-01';
+        })();
+      </script>
+    </div> <!-- Balise fermante ajoutée ici -->
+
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="d">
+    </div>
+  </div>
+</header>
+
+  <h2>1. Chantier \&amp; Client</h2>
+  <div class="grid">
+    <div class="field"><label>Nom du chantier / Programme</label><input type="text" id="chantier" placeholder="Ex : Résidence Les Pins"></div>
+    <div class="field"><label>Technicien SAV</label><input type="text" id="tech" placeholder="Nom et Prénom"></div>
+    <div class="field"><label>Adresse / Bâtiment / Lot</label><input type="text" id="adresse" placeholder="Ex : Bât A - Apt 12"></div>
+    <div class="field"><label>Client / Contact sur place</label><input type="text" id="client" placeholder="Nom et Téléphone"></div>
+  </div>
+  <h2>2. Anomalie constatée</h2>
+  <div class="grid">
+    <div class="field">
+      <label>Lot concerné</label>
+      <select id="lot">
+        <option value="">-- Choisir un lot --</option>
+        <option>Menuiseries extérieures</option>
+        <option>Volets</option>
+        <option>Screen</option>
+        <option>Serrurerie / Métallerie</option>
+        <option>Vitrerie / Miroiterie</option>
+      </select>
+      <div class="field" style="margin-top:8px">
+        <label>Autre lot (préciser)</label>
+        <input type="text" id="lot_autre" placeholder="Précisez si non listé">
+      </div>
+    </div>
+    <div class="field">
+      <label>Cadre de garantie</label>
+      <select id="garantie">
+        <option>Réserve livraison (OPR)</option>
+        <option>Parfait Achèvement (GPA 1 an)</option>
+        <option>Garantie Biennale (2 ans)</option>
+        <option>Garantie Décennale (10 ans)</option>
+        <option>Hors garantie</option>
+      </select>
+    </div>
+  </div>
+  <h2>3. Reportage photographique \&amp; Positions</h2>
+  <div class="photo-grid">
+    <div class="photo-box">
+      <h3 class="photo-title">Photo 1 : <input class="photo-title-input" type="text" id="p1_titre" aria-label="Titre de la photo 1"></h3>
+      <div class="img-zone">
+        <span id="t1">Aucun aperçu</span>
+        <img id="i1" alt="Aperçu Photo 1">
+        <button type="button" class="btn-del-photo" id="del1" onclick="removePhoto(1)" title="Supprimer la photo">✕</button>
+      </div>
+      <label class="btn-photo" for="f1">📷 Insérer / Prendre Photo 1</label>
+      <input type="file" id="f1" accept="image/*">
+      <div class="field"><label>📍 Position exacte :</label><input type="text" id="p1_pos" placeholder=""></div>
+      <div class="field"><label>📝 Légende :</label><input type="text" id="p1_leg" placeholder="Vue générale de la zone"></div>
+      <div class="field"><label>📝 Constat détaillé :</label><input type="text" id="p1_con" placeholder="Constat détaillé"></div>
+      <div class="field"><label>📝 Action à réaliser :</label><input type="text" id="p1_act" placeholder="Action à réaliser"></div>
+    </div>
+    <div class="photo-box">
+      <h3 class="photo-title">Photo 2 : <input class="photo-title-input" type="text" id="p2_titre" aria-label="Titre de la photo 2"></h3>
+      <div class="img-zone">
+        <span id="t2">Aucun aperçu</span>
+        <img id="i2" alt="Aperçu Photo 2">
+        <button type="button" class="btn-del-photo" id="del2" onclick="removePhoto(2)" title="Supprimer la photo">✕</button>
+      </div>
+      <label class="btn-photo" for="f2">📷 Insérer / Prendre Photo 2</label>
+      <input type="file" id="f2" accept="image/*">
+      <div class="field"><label>📍 Position exacte :</label><input type="text" id="p2_pos" placeholder=""></div>
+      <div class="field"><label>📝 Légende :</label><input type="text" id="p2_leg" placeholder="Détail du défaut"></div>
+      <div class="field"><label>📝 Constat détaillé :</label><input type="text" id="p2_con" placeholder="Constat détaillé"></div>
+      <div class="field"><label>📝 Action à réaliser :</label><input type="text" id="p2_act" placeholder="Action à réaliser"></div>
+    </div>
+    <div class="photo-box">
+      <h3 class="photo-title">Photo 3 : <input class="photo-title-input" type="text" id="p3_titre" aria-label="Titre de la photo 3"></h3>
+      <div class="img-zone">
+        <span id="t3">Aucun aperçu</span>
+        <img id="i3" alt="Aperçu Photo 3">
+        <button type="button" class="btn-del-photo" id="del3" onclick="removePhoto(3)" title="Supprimer la photo">✕</button>
+      </div>
+      <label class="btn-photo" for="f3">📷 Insérer / Prendre Photo 3</label>
+      <input type="file" id="f3" accept="image/*">
+      <div class="field"><label>📍 Position exacte :</label><input type="text" id="p3_pos" placeholder=""></div>
+      <div class="field"><label>📝 Légende :</label><input type="text" id="p3_leg" placeholder="Prise de cote / aplomb"></div>
+      <div class="field"><label>📝 Constat détaillé :</label><input type="text" id="p3_con" placeholder="Constat détaillé"></div>
+      <div class="field"><label>📝 Action à réaliser :</label><input type="text" id="p3_act" placeholder="Action à réaliser"></div>
+    </div>
+    <div class="photo-box">
+      <h3 class="photo-title">Photo 4 : <input class="photo-title-input" type="text" id="p4_titre" aria-label="Titre de la photo 4"></h3>
+      <div class="img-zone">
+        <span id="t4">Aucun aperçu</span>
+        <img id="i4" alt="Aperçu Photo 4">
+        <button type="button" class="btn-del-photo" id="del4" onclick="removePhoto(4)" title="Supprimer la photo">✕</button>
+      </div>
+      <label class="btn-photo" for="f4">📷 Insérer / Prendre Photo 4</label>
+      <input type="file" id="f4" accept="image/*">
+      <div class="field"><label>📍 Position exacte :</label><input type="text" id="p4_pos" placeholder=""></div>
+      <div class="field"><label>📝 Légende :</label><input type="text" id="p4_leg" placeholder="Résultat après réglage"></div>
+      <div class="field"><label>📝 Constat détaillé :</label><input type="text" id="p4_con" placeholder="Constat détaillé"></div>
+      <div class="field"><label>📝 Action à réaliser :</label><input type="text" id="p4_act" placeholder="Action à réaliser"></div>
+    </div>
+    <div class="photo-box">
+      <h3 class="photo-title">Photo 5 : <input class="photo-title-input" type="text" id="p5_titre" aria-label="Titre de la photo 5"></h3>
+      <div class="img-zone">
+        <span id="t5">Aucun aperçu</span>
+        <img id="i5" alt="Aperçu Photo 5">
+        <button type="button" class="btn-del-photo" id="del5" onclick="removePhoto(5)" title="Supprimer la photo">✕</button>
+      </div>
+      <label class="btn-photo" for="f5">📷 Insérer / Prendre Photo 5</label>
+      <input type="file" id="f5" accept="image/*">
+      <div class="field"><label>📍 Position exacte :</label><input type="text" id="p5_pos" placeholder=""></div>
+      <div class="field"><label>📝 Légende :</label><input type="text" id="p5_leg" placeholder="Légende de la photo"></div>
+      <div class="field"><label>📝 Constat détaillé :</label><input type="text" id="p5_con" placeholder="Constat détaillé"></div>
+      <div class="field"><label>📝 Action à réaliser :</label><input type="text" id="p5_act" placeholder="Action à réaliser"></div>
+    </div>
+    <div class="photo-box">
+      <h3 class="photo-title">Photo 6 : <input class="photo-title-input" type="text" id="p6_titre" aria-label="Titre de la photo 6"></h3>
+      <div class="img-zone">
+        <span id="t6">Aucun aperçu</span>
+        <img id="i6" alt="Aperçu Photo 6">
+        <button type="button" class="btn-del-photo" id="del6" onclick="removePhoto(6)" title="Supprimer la photo">✕</button>
+      </div>
+      <label class="btn-photo" for="f6">📷 Insérer / Prendre Photo 6</label>
+      <input type="file" id="f6" accept="image/*">
+      <div class="field"><label>📍 Position exacte :</label><input type="text" id="p6_pos" placeholder=""></div>
+      <div class="field"><label>📝 Légende :</label><input type="text" id="p6_leg" placeholder="Légende de la photo"></div>
+      <div class="field"><label>📝 Constat détaillé :</label><input type="text" id="p6_con" placeholder="Constat détaillé"></div>
+      <div class="field"><label>📝 Action à réaliser :</label><input type="text" id="p6_act" placeholder="Action à réaliser"></div>
+    </div>
+  </div>
+  <h2>4. Analyse \&amp; Actions</h2>
+  <div class="grid">
+    <div class="field"><label>Cause identifiée</label><input type="text" id="cause" placeholder="Ex : Défaut de joint"></div>
+    <div class="field"><label>Responsabilité</label><input type="text" id="resp" placeholder="Ex : Entreprise lot concerné"></div>
+  </div>
+  <div class="field"><label>Action réalisée sur place</label><textarea id="action_faite" placeholder="Mise en sécurité, réglage..."></textarea></div>
+  <div class="field"><label>Travaux restant à prévoir / Pièces</label><textarea id="travaux_reste" placeholder="Remplacement pièce, reprise peinture..."></textarea></div>
+  <h2>5. Validation \&amp; Signatures</h2>
+  <div class="checks">
+    <label><input type="checkbox" id="chk_cloture"> Clôturé ce jour</label>
+    <label><input type="checkbox" id="chk_nouvelle"> Nouvelle intervention requise</label>
+    <label><input type="checkbox" id="chk_st"> Transmis sous-traitant</label>
+  </div>
+  <div class="grid">
+    <div class="sign-box">
+      <div class="sign-header">
+        <strong>Signature Technicien SAV</strong>
+        <button type="button" class="btn-clear-sign" onclick="clearCanvas('pad-tech')">Effacer</button>
+      </div>
+      <canvas id="pad-tech" class="sign-pad" width="376" height="110"></canvas>
+    </div>
+    <div class="sign-box">
+      <div class="sign-header">
+        <strong>Signature Client / Représentant</strong>
+        <button type="button" class="btn-clear-sign" onclick="clearCanvas('pad-client')">Effacer</button>
+      </div>
+      <canvas id="pad-client" class="sign-pad" width="376" height="110"></canvas>
+    </div>
+  </div>
+  <div class="a4-section no-photo" id="a4-container">
+    <h2>6. Annexe Photo Pleine Page (Format A4)</h2>
+    <div class="a4-box">
+      <div class="img-zone-a4">
+        <span id="ta4">Aucune photo A4 insérée\
+<small>(Cette section s'imprimera sur une page A4 dédiée uniquement si une photo est ajoutée)</small></span>
+        <img id="ia4" alt="Aperçu Photo A4">
+        <button type="button" class="btn-del-photo" id="dela4" onclick="removePhotoA4()" title="Supprimer la photo A4">✕</button>
+      </div>
+      <label class="btn-photo" for="fa4">📷 Prendre ou insérer une photo pleine page (A4)</label>
+      <input type="file" id="fa4" accept="image/*">
+      <div class="field">
+        <label>📝 Légende / Observation annexe A4 :</label>
+        <input type="text" id="pa4_leg" placeholder="Ex : Plan annoté, bon d'intervention signé ou vue générale grand format">
+      </div>
+    </div>
+  </div>
+   <div class="actions">
+    <button type="button" class="main" onclick="triggerPrint()">🖨️ Imprimer / PDF</button>
+    <button type="button" class="sec" onclick="resetForm()">🔄 Réinitialiser la fiche</button>
+    <button type="button" class="main" onclick="partagerPDF()">📤 Générer / Partager le PDF</button>
+  </div>
+
+  <div class="print-help">
+    💡 <strong>Astuce mobile / tablette :</strong> Si le bouton « Imprimer / PDF » ne répond pas dans la visionneuse intégrée, ouvrez ce fichier avec <strong>Chrome ou Safari</strong>, puis appuyez sur <strong>Partager (ou ⋮) \&gt; Imprimer</strong>.
+  </div>
+</div>
+
+<script>
+  function triggerPrint() {
+    window.focus();
+    window.print();
+  }
+
+  function compressAndDisplay(file, maxWidth, callback) {
+    if (!file || !file.type.startsWith('image/')) {
+      alert('Veuillez sélectionner un fichier image.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => alert('Impossible de lire cette image.');
+    reader.onload = function(ev) {
+      const tempImg = new Image();
+      tempImg.onerror = () => alert('Cette image ne peut pas être ouverte.');
+      tempImg.onload = function() {
+        const ratio = Math.min(1, maxWidth / tempImg.naturalWidth);
+        const width = Math.round(tempImg.naturalWidth * ratio);
+        const height = Math.round(tempImg.naturalHeight * ratio);
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d', { alpha: false });
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(tempImg, 0, 0, width, height);
+
+        // JPEG réduit fortement le poids des photos tout en conservant
+        // une qualité suffisante pour un compte-rendu d'intervention.
+        callback(canvas.toDataURL('image/jpeg', 0.72));
+        canvas.width = canvas.height = 1;
+      };
+      tempImg.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  for (let n = 1; n <= 6; n++) {
+    const inputPhoto = document.getElementById('f' + n);
+    if (inputPhoto) {
+      inputPhoto.addEventListener('change', function(e) {
+        const file = e.target.files.item(0);
+        if (file) {
+          compressAndDisplay(file, 1100, function(compressedUrl) {
+            const img = document.getElementById('i' + n);
+            if (img) {
+              img.src = compressedUrl;
+              img.style.display = 'block';
+            }
+            const txt = document.getElementById('t' + n);
+            if (txt) txt.style.display = 'none';
+            const del = document.getElementById('del' + n);
+            if (del) del.style.display = 'flex';
+          });
+        }
+      });
+    }
+  }
+
+  function removePhoto(n) {
+    const inp = document.getElementById('f' + n);
+    if (inp) inp.value = '';
+    const img = document.getElementById('i' + n);
+    if (img) {
+      img.src = '';
+      img.style.display = 'none';
+    }
+    const txt = document.getElementById('t' + n);
+    if (txt) txt.style.display = 'block';
+    const del = document.getElementById('del' + n);
+    if (del) del.style.display = 'none';
+  }
+
+  const inputPhotoA4 = document.getElementById('fa4');
+  if (inputPhotoA4) {
+    inputPhotoA4.addEventListener('change', function(e) {
+      const file = e.target.files.item(0);
+      if (file) {
+        compressAndDisplay(file, 1400, function(compressedUrl) {
+          const img = document.getElementById('ia4');
+          if (img) {
+            img.src = compressedUrl;
+            img.style.display = 'block';
+          }
+          const txt = document.getElementById('ta4');
+          if (txt) txt.style.display = 'none';
+          const del = document.getElementById('dela4');
+          if (del) del.style.display = 'flex';
+          const container = document.getElementById('a4-container');
+          if (container) {
+            container.classList.remove('no-photo');
+            container.classList.add('has-photo');
+          }
+        });
+      }
+    });
+  }
+
+  function removePhotoA4() {
+    document.getElementById('fa4').value = '';
+    const img = document.getElementById('ia4');
+    img.src = '';
+    img.style.display = 'none';
+    document.getElementById('ta4').style.display = 'block';
+    document.getElementById('dela4').style.display = 'none';
+    const container = document.getElementById('a4-container');
+    if (container) {
+      container.classList.remove('has-photo');
+      container.classList.add('no-photo');
+    }
+  }
+
+  function initSignaturePad(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const previous = document.createElement('canvas');
+      previous.width = canvas.width;
+      previous.height = canvas.height;
+      previous.getContext('2d').drawImage(canvas, 0, 0);
+
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * ratio);
+      canvas.height = Math.round(rect.height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#1e293b';
+      if (previous.width && previous.height) {
+        ctx.drawImage(previous, 0, 0, previous.width, previous.height,
+                      0, 0, rect.width, rect.height);
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    setTimeout(resizeCanvas, 100);
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const touch = e.touches ? e.touches.item(0) : null;
+      const clientX = touch ? touch.clientX : e.clientX;
+      const clientY = touch ? touch.clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function start(e) {
+      drawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function draw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function stop() {
+      drawing = false;
+    }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stop);
+    canvas.addEventListener('mouseleave', stop);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', draw, { passive: false });
+    canvas.addEventListener('touchend', stop);
+  }
+
+  function clearCanvas(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    // Le contexte peut être mis à l'échelle selon le DPR : réinitialiser
+    // la transformation avant d'effacer toute la surface physique.
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
+  initSignaturePad('pad-tech');
+  initSignaturePad('pad-client');
+
+  const STORAGE_KEY = 'fiche_sav_data_v5';
+  const inputs = document.querySelectorAll('input:not([type="file"]), select, textarea');
+
+  function getSavPrefix() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    return yyyy + '-' + mm + '-';
+  }
+
+  function saveData() {
+    try {
+      const data = {};
+      inputs.forEach(function(el) {
+        if (el.id) {
+          data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+        }
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function initDefaultsAndLoad() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const data = JSON.parse(saved);
+        inputs.forEach(function(el) {
+          if (el.id && data[el.id] !== undefined) {
+            if (el.type === 'checkbox') {
+              el.checked = data[el.id];
+            } else {
+              el.value = data[el.id];
+            }
+          }
+        });
+      }
+    } catch (e) {}
+
+    // Date du jour par défaut
+    const dateInput = document.getElementById('d');
+    if (dateInput && !dateInput.value) {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      dateInput.value = yyyy + '-' + mm + '-' + dd;
+    }
+
+    // N° SAV par défaut : AAAA-MM-01 (ex: 2026-11-01)
+    const savInput = document.getElementById('num_sav');
+    if (savInput) {
+      const defaultSav = getSavPrefix() + '01';
+      savInput.placeholder = defaultSav;
+      if (!savInput.value || savInput.value.trim() === '') {
+        savInput.value = defaultSav;
+        saveData();
+      }
+    }
+  }
+
+  inputs.forEach(function(el) {
+    el.addEventListener('input', saveData);
+    el.addEventListener('change', saveData);
+  });
+
+  // Exécution immédiate et au chargement du DOM
+  initDefaultsAndLoad();
+  window.addEventListener('DOMContentLoaded', initDefaultsAndLoad);
+
+  function resetForm() {
+    if (confirm('Voulez-vous vraiment effacer toute la fiche et les signatures ?')) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      location.reload();
+    }
+  }
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+async function partagerPDF() {
+  const original = document.querySelector('.page');
+  if (!original) return;
+
+  const button = document.querySelector('button[onclick="partagerPDF()"]');
+  const numSav = (document.getElementById('num_sav')?.value || 'SAV').trim();
+  const safeNum = numSav.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const nomFichier = `Fiche_SAV_${safeNum}.pdf`;
+
+  if (typeof html2pdf !== 'function') {
+    alert('La génération PDF directe est indisponible (bibliothèque externe non chargée). La fenêtre d’impression va s’ouvrir : choisissez « Enregistrer au format PDF ».');
+    window.print();
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Génération du PDF…';
+  }
+
+  let exportRoot;
+  try {
+    // On travaille sur une copie dédiée au PDF : le formulaire affiché reste intact.
+    const clone = original.cloneNode(true);
+    clone.classList.add('pdf-export');
+
+    // cloneNode() copie le HTML, mais pas de façon fiable les valeurs saisies
+    // (input, select, checkbox, textarea). On recopie donc l'état réel du formulaire.
+    original.querySelectorAll('input:not([type="file"]), select, textarea').forEach(source => {
+      if (!source.id) return;
+      const target = Array.from(clone.querySelectorAll('[id]')).find(el => el.id === source.id);
+      if (!target) return;
+      if (source.type === 'checkbox' || source.type === 'radio') {
+        target.checked = source.checked;
+      } else if (source.tagName === 'SELECT') {
+        target.selectedIndex = source.selectedIndex;
+      } else {
+        target.value = source.value;
+      }
+    });
+
+    const style = document.createElement('style');
+    style.textContent = `
+      .pdf-export {
+        box-sizing: border-box !important;
+        width: 194mm !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 6mm !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        color: #1e293b !important;
+        font-family: Arial, sans-serif !important;
+        overflow: visible !important;
+      }
+      .pdf-export, .pdf-export * { box-sizing: border-box !important; }
+      .pdf-export header { flex-wrap: nowrap !important; }
+      .pdf-export .grid,
+      .pdf-export .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .pdf-export .photo-box,
+      .pdf-export .sign-box,
+      .pdf-export .checks {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .pdf-export h2 {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .pdf-export .field { break-inside: avoid !important; page-break-inside: avoid !important; }
+      .pdf-export .img-zone { height: 42mm !important; }
+      .pdf-export .img-zone-a4 {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 245mm !important;
+        max-height: 245mm !important;
+        border: 0 !important;
+        background: transparent !important;
+      }
+      .pdf-export .a4-section.has-photo {
+        break-before: page !important;
+        page-break-before: always !important;
+      }
+      .pdf-export .a4-section.no-photo { display: none !important; }
+      .pdf-export .btn-photo,
+      .pdf-export .btn-del-photo,
+      .pdf-export .btn-clear-sign,
+      .pdf-export .actions,
+      .pdf-export .print-help,
+      .pdf-export input[type="file"] { display: none !important; }
+      .pdf-export input:not([type="checkbox"]),
+      .pdf-export select,
+      .pdf-export textarea {
+        display: block !important;
+        width: 100% !important;
+        min-height: 17px !important;
+        padding: 2px 0 !important;
+        border: 0 !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        color: #1e293b !important;
+        font: 12px Arial, sans-serif !important;
+        white-space: pre-wrap !important;
+      }
+      .pdf-export .pdf-value {
+        display: block;
+        min-height: 17px;
+        padding: 2px 0;
+        border-bottom: 1px solid #cbd5e1;
+        color: #1e293b;
+        font: 12px Arial, sans-serif;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .pdf-export .photo-title-input.pdf-value {
+        display: inline-block;
+        width: 58%;
+        min-width: 120px;
+        text-align: center;
+        font-weight: bold;
+        color: #1e3a8a;
+      }
+      .pdf-export textarea { min-height: 30px !important; }
+      .pdf-export canvas.sign-pad { border: 0 !important; }
+    `;
+    clone.prepend(style);
+
+    // Les champs deviennent du texte imprimable : aucune valeur ne dépend du rendu des formulaires.
+    clone.querySelectorAll('input:not([type="file"]), select, textarea').forEach(field => {
+      if (field.type === 'checkbox') {
+        const mark = document.createElement('span');
+        mark.className = 'pdf-value';
+        mark.style.display = 'inline-block';
+        mark.style.width = '14px';
+        mark.style.minHeight = '14px';
+        mark.style.marginRight = '5px';
+        mark.style.padding = '0';
+        mark.textContent = field.checked ? '☑' : '☐';
+        field.replaceWith(mark);
+        return;
+      }
+
+      const value = document.createElement('div');
+      value.className = 'pdf-value' + (field.classList.contains('photo-title-input') ? ' photo-title-input' : '');
+      if (field.tagName === 'SELECT') {
+        value.textContent = field.selectedOptions[0]?.textContent || '';
+      } else {
+        value.textContent = field.value || '';
+      }
+      if (field.tagName === 'TEXTAREA') value.style.minHeight = '30px';
+      field.replaceWith(value);
+    });
+
+    // Les signatures dessinées sur canvas sont copiées sous forme d’images.
+    const originalCanvases = original.querySelectorAll('canvas.sign-pad');
+    const clonedCanvases = clone.querySelectorAll('canvas.sign-pad');
+    originalCanvases.forEach((canvas, index) => {
+      const target = clonedCanvases[index];
+      if (!target) return;
+      const signature = document.createElement('img');
+      try {
+        signature.src = canvas.toDataURL('image/png');
+      } catch (e) {
+        throw new Error('Impossible de récupérer une signature pour le PDF.');
+      }
+      signature.alt = 'Signature';
+      signature.style.cssText = 'display:block;width:100%;height:29mm;object-fit:contain;background:#fff;';
+      target.replaceWith(signature);
+    });
+
+    // Retire les emplacements photo vides, sans supprimer les textes des photos renseignées.
+    clone.querySelectorAll('.photo-box').forEach(box => {
+      const img = box.querySelector('img');
+      if (!img || !img.getAttribute('src') || !img.getAttribute('src').startsWith('data:image/')) {
+        box.remove();
+      } else {
+        img.style.display = 'block';
+        img.style.visibility = 'visible';
+      }
+    });
+    if (!clone.querySelector('.photo-grid .photo-box')) {
+      const photoHeading = Array.from(clone.querySelectorAll('h2')).find(h => h.textContent.includes('Reportage photographique'));
+      photoHeading?.remove();
+    }
+
+    const a4Image = clone.querySelector('#ia4');
+    if (!a4Image || !a4Image.getAttribute('src') || !a4Image.getAttribute('src').startsWith('data:image/')) {
+      clone.querySelector('#a4-container')?.classList.remove('has-photo');
+      clone.querySelector('#a4-container')?.classList.add('no-photo');
+    } else {
+      a4Image.style.display = 'block';
+      a4Image.style.visibility = 'visible';
+      clone.querySelector('#a4-container')?.classList.remove('no-photo');
+      clone.querySelector('#a4-container')?.classList.add('has-photo');
+    }
+
+    clone.querySelectorAll('.btn-photo, .btn-del-photo, .btn-clear-sign, .actions, .print-help, input[type="file"]').forEach(el => el.remove());
+
+    // Prépare une zone de rendu à largeur A4, sans réduire la page entière en une seule image.
+    exportRoot = document.createElement('div');
+    // Ne pas placer le rendu derrière le document (z-index négatif) :
+    // html2canvas peut alors capturer une page blanche selon le navigateur.
+    exportRoot.style.cssText = 'position:fixed;left:0;top:0;width:194mm;z-index:2147483000;background:#fff;pointer-events:none;';
+    exportRoot.appendChild(clone);
+    document.body.appendChild(exportRoot);
+
+    const images = Array.from(clone.querySelectorAll('img'));
+    await Promise.all(images.map(img => {
+      if (img.complete) return Promise.resolve();
+      return new Promise(resolve => {
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+    }));
+
+    const pdfBlob = await html2pdf().set({
+      margin: [8, 8, 8, 8],
+      filename: nomFichier,
+      image: { type: 'jpeg', quality: 0.88 },
+      html2canvas: {
+        scale: 1.6,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        imageTimeout: 20000,
+        windowWidth: 794,
+        scrollX: 0,
+        scrollY: 0
+      },
+      jsPDF: {
+        unit: 'mm',
+        format: 'a4',
+        orientation: 'portrait',
+        compress: true
+      },
+      pagebreak: {
+        mode: ['css', 'legacy'],
+        avoid: ['.photo-box', '.sign-box', '.checks', '.field']
+      }
+    }).from(clone).outputPdf('blob');
+
+    const file = new File([pdfBlob], nomFichier, { type: 'application/pdf' });
+
+    let shared = false;
+    if (navigator.share && navigator.canShare) {
+      try {
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: `Fiche d’intervention ${numSav}`,
+            text: `Veuillez trouver ci-joint la fiche SAV n° ${numSav}.`,
+            files: [file]
+          });
+          shared = true;
+        }
+      } catch (shareError) {
+        // L'activation utilisateur peut expirer pendant le rendu PDF.
+        // On télécharge donc le fichier au lieu de perdre le document.
+        if (shareError && shareError.name === 'AbortError') throw shareError;
+        console.warn('Partage natif indisponible, téléchargement de secours.', shareError);
+      }
+    }
+
+    if (!shared) {
+      const url = URL.createObjectURL(pdfBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = nomFichier;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+      alert(`PDF généré et téléchargé (${(pdfBlob.size / 1024 / 1024).toFixed(2)} Mo). Vous pouvez ensuite le partager depuis vos téléchargements.`);
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      console.error('Erreur lors de la génération du PDF :', error);
+      alert('Échec de la génération PDF : ' + (error && error.message ? error.message : 'erreur inconnue') + '. Essayez « Imprimer / PDF » en secours.');
+    }
+  } finally {
+    if (exportRoot) exportRoot.remove();
+    if (button) {
+      button.disabled = false;
+      button.textContent = '📤 Générer / Partager le PDF';
+    }
+  }
+}
+</script>
+</body>
+</html>
