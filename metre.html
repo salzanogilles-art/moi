@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)file:///C:/Users/Ideal%20Rennovation/Desktop/metre.html -->
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feuille de Métrage Interactive — Menuiserie</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --accent: #2563eb;
+    --border: #cbd5e1;
+    --bg: #f1f5f9;
+    --text: #1e293b;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 15px;
+  }
+  .toolbar {
+    max-width: 960px;
+    margin: 0 auto 15px auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .btn {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-reset {
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .btn-reset:hover { background: #cbd5e1; }
+  .btn-print {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-print:hover { background: #152a45; }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto 25px auto;
+    background: #fff;
+    padding: 24px 28px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  h1 {
+    margin: 0 0 16px 0;
+    font-size: 20px;
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-title {
+    background: var(--primary);
+    color: #fff;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 4px;
+    margin: 16px 0 10px 0;
+    letter-spacing: 0.3px;
+  }
+
+  /* Header Grid */
+  .header-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 16px;
+    margin-bottom: 12px;
+  }
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .field-group label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+  }
+  .field-group input[type="text"],
+  .field-group input[type="date"] {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+    width: 100%;
+  }
+  .pose-box {
+    grid-column: span 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .pose-box label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .banner-info {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e40af;
+    margin-bottom: 12px;
+  }
+
+  /* Measurement Sections */
+  .measure-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+
+  /* Interactive Schema Containers */
+  .schema-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fff;
+    padding: 4px;
+  }
+  .schema-inner {
+    position: relative;
+    width: 100%;
+  }
+  .schema-inner img {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  /* Overlay Inputs on Schemas */
+  .overlay-input {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #0f172a;
+    background: #ffffff;
+    border: 1.5px solid #2563eb;
+    border-radius: 2px;
+    padding: 0 2px;
+    outline: none;
+    z-index: 5;
+  }
+  .overlay-input:focus {
+    background: #eff6ff;
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.25);
+  }
+  .overlay-input::-webkit-inner-spin-button,
+  .overlay-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Horizontal Schema Positions */
+  .h-c1 { left: 53.5%; top: 18.5%; width: 13.5%; height: 12%; }
+  .h-c2 { left: 53.5%; top: 53.5%; width: 13.5%; height: 12%; }
+  .h-c3 { left: 53.5%; top: 88.0%; width: 13.5%; height: 12%; }
+
+  /* Vertical Schema Positions */
+  .v-schema-wrap {
+    max-width: 340px;
+  }
+  .v-h1 { left: 37.5%; top: 45.2%; width: 18.5%; height: 6.2%; font-size: 12px; }
+  .v-h2 { left: 59.8%; top: 45.2%; width: 18.5%; height: 6.2%; font-size: 12px; }
+  /* Doubled D1 & D2 cleanly stacked inside the right slot with clear borders and labels */
+  .v-d-group {
+    position: absolute;
+    left: 81.2%;
+    top: 45.2%;
+    transform: translate(-50%, -50%);
+    width: 22.5%;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: #ffffff;
+    padding: 2px;
+    border-radius: 3px;
+    z-index: 6;
+  }
+  .v-d-row {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1.5px solid #2563eb;
+    border-radius: 2px;
+    height: 21px;
+    overflow: hidden;
+  }
+  .v-d-row:focus-within {
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.25);
+  }
+  .v-d-tag {
+    font-size: 9px;
+    font-weight: 800;
+    color: #1e3a5f;
+    background: #e2e8f0;
+    padding: 0 3px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  .v-d-row input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    text-align: center;
+    font-weight: 700;
+    font-size: 11.5px;
+    color: #0f172a;
+    padding: 0 2px;
+    background: transparent;
+  }
+  .v-d-row input::-webkit-inner-spin-button,
+  .v-d-row input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .v-z  { left: 81.2%; top: 78.6%; width: 18.5%; height: 6.2%; font-size: 12px; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+    text-align: left;
+    color: #334155;
+  }
+  td input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 4px 6px;
+    font-size: 13px;
+    text-align: right;
+    font-weight: 600;
+  }
+  .calc-row td {
+    background: #f8fafc;
+    font-weight: 700;
+  }
+  .final-row td {
+    background: #dbeafe;
+    color: #1e3a8a;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .val-display {
+    text-align: right;
+    font-family: monospace;
+    font-size: 14px;
+  }
+
+  /* Finitions */
+  .finitions-table td input {
+    text-align: left;
+    font-weight: 400;
+  }
+
+  /* Sketch */
+  .sketch-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .color-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #94a3b8;
+    cursor: pointer;
+  }
+  .color-btn.active {
+    box-shadow: 0 0 0 2px #0f172a;
+    transform: scale(1.1);
+  }
+  canvas {
+    width: 100%;
+    height: 170px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    cursor: crosshair;
+    touch-action: none;
+    display: block;
+  }
+
+  /* Page 2 Photo */
+  .photo-actions {
+    display: flex;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .photo-preview-box {
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: #f8fafc;
+    margin-bottom: 12px;
+  }
+  .photo-preview-box img {
+    max-width: 100%;
+    max-height: 480px;
+    border-radius: 4px;
+    display: none;
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+    }
+    .toolbar, .sketch-controls, .photo-actions, .no-print-hint {
+      display: none !important;
+    }
+    .page {
+      box-shadow: none;
+      margin: 0;
+      padding: 10px 14px;
+      max-width: 100%;
+      border-radius: 0;
+    }
+    .overlay-input {
+      border: none;
+      background: #fff;
+    }
+    .v-d-group {
+      border: 1px solid #64748b;
+      padding: 1px;
+      gap: 1px;
+    }
+    .v-d-row {
+      border: 1px solid #94a3b8;
+      height: 18px;
+    }
+    .page-2.no-photo {
+      display: none !important;
+    }
+    .page-2.has-photo {
+      page-break-before: always;
+      display: block !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="btn btn-reset" onclick="resetForm()">🔄 Réinitialiser</button>
+  <button class="btn btn-print" onclick="window.print()">🖨 Imprimer / Enregistrer en PDF</button>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <h1>
+    <span>Feuille de Métrage — Menuiserie</span>
+    <span style="font-size:12px; font-weight:600; color:#64748b;">RELEVÉ CHANTIER</span>
+  </h1>
+
+  <div class="header-grid">
+    <div class="field-group">
+      <label>Client :</label>
+      <input type="text" id="client" oninput="syncHeader()">
+    </div>
+    <div class="field-group">
+      <label>Date :</label>
+      <input type="date" id="date">
+    </div>
+    <div class="field-group">
+      <label>Repère :</label>
+      <input type="text" id="repere" oninput="syncHeader()">
+    </div>
+    <div class="field-group">
+      <label>Menuiserie :</label>
+      <input type="text" id="menuiserie">
+    </div>
+    <div class="field-group" style="grid-column: span 2;">
+      <label>Ouverture &amp; Option:</label>
+      <input type="text" id="ouverture">
+    </div>
+
+    <div class="pose-box">
+      <strong>TYPE DE POSE :</strong>
+      <label>
+        <input type="radio" name="pose" value="RENO" checked="" onchange="updatePose()">
+        RÉNO (Déduction largeur -10 mm)
+      </label>
+      <label>
+        <input type="radio" name="pose" value="NEUF" onchange="updatePose()">
+        NEUF (Déduction largeur -20 mm)
+      </label>
+    </div>
+  </div>
+<style>
+  /* Style à l'écran */
+  .fiche-menuiserie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px 20px;
+    margin: 15px 0;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+  }
+
+  .champ-groupe {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .champ-groupe label.titre-champ,
+  .champ-groupe span.titre-champ {
+    font-weight: bold;
+    color: #222;
+    font-size: 13px;
+  }
+
+  .champ-groupe input[type="text"],
+  .champ-groupe input[type="number"],
+  .champ-groupe select {
+    padding: 6px 8px;
+    border-radius: 4px;
+    border: 1px solid #bbb;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: #fff;
+  }
+
+  .options-inline {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 31px;
+  }
+
+  .options-inline label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-weight: normal;
+  }
+
+  /* Optimisation spécifique pour l'impression */
+  @media print {
+    .fiche-menuiserie-grid {
+      grid-template-columns: repeat(3, 1fr); /* Force 3 colonnes propres sur papier */
+      gap: 10px 15px;
+      font-size: 11pt;
+      break-inside: avoid; /* Évite de couper le bloc entre deux pages */
+    }
+
+    .champ-groupe input[type="text"],
+    .champ-groupe input[type="number"],
+    .champ-groupe select {
+      border: none;
+      border-bottom: 1px solid #000; /* Ligne épurée type formulaire papier */
+      border-radius: 0;
+      padding: 2px 0;
+      font-weight: bold;
+      color: #000;
+      appearance: none; /* Masque la flèche disgracieuse des menus déroulants */
+      -webkit-appearance: none;
+    }
+
+    /* Masque les placeholders si le champ est laissé vide à l'impression */
+    ::placeholder {
+      color: transparent;
+    }
+  }
+</style>
+
+<!-- Grille des caractéristiques -->
+<div class="fiche-menuiserie-grid">
+  
+  <div class="champ-groupe">
+    <label for="type-pose-detail" class="titre-champ">Détail pose :</label>
+    <select id="type-pose-detail" name="type-pose-detail">
+      <option value="">-- Choisir --</option>
+      <option value="applique">Applique</option>
+      <option value="tunnel-int">Tunnel Int</option>
+      <option value="tunnel-milieu">Tunnel Milieu</option>
+      <option value="tunnel-ext">Tunnel Ext</option>
+    </select>
+  </div>
+
+  <div class="champ-groupe">
+    <label for="depose-totale" class="titre-champ">Dépose Totale :</label>
+    <select id="depose-totale" name="depose-totale">
+      <option value="">-- Choisir --</option>
+      <option value="oui">OUI</option>
+      <option value="non">NON</option>
+      <option value="bas-uniquement">Bas UNIQUEMENT</option>
+      <option value="decoupe-bouchon">Découpes Bouchons</option>
+    </select>
+  </div>
+
+  <div class="champ-groupe">
+    <label for="couleur-menuiserie" class="titre-champ">Couleur :</label>
+    <input type="text" id="couleur-menuiserie" name="couleur-menuiserie" placeholder="Ex: Blanc RAL 9016, Gris 7016...">
+  </div>
+
+  <div class="champ-groupe">
+    <label for="hauteur-hp" class="titre-champ">Hauteur HP :</label>
+    <input type="text" id="hauteur-hp" name="Hauteur HP" placeholder="Ex: 400...">
+  </div>
+
+  <div class="champ-groupe">
+    <label for="type-support" class="titre-champ">Type de Support :</label>
+    <select id="type-support" name="Type de Support">
+      <option value="">-- Choisir --</option>
+      <option value="Bois">Bois</option>
+      <option value="Béton">Béton</option>
+    </select>
+  </div>
+
+  <div class="champ-groupe">
+    <label for="type-verre" class="titre-champ">Type verre :</label>
+    <input type="text" id="type-verre" name="Type verre" placeholder="Ex: 4/16/4 One">
+  </div>
+
+  <div class="champ-groupe">
+    <label for="quantite" class="titre-champ">Quantité :</label>
+    <input type="number" id="quantite" name="Quantité" placeholder="0" min="0" max="99">
+  </div>
+
+  <div class="champ-groupe">
+    <span class="titre-champ">SENS :</span>
+    <div class="options-inline">
+      <label><input type="checkbox" name="sens" value="TG"> TG</label>
+      <label><input type="checkbox" name="sens" value="TD"> TD</label>
+    </div>
+  </div>
+
+  <div class="champ-groupe">
+    <span class="titre-champ">VMC :</span>
+    <div class="options-inline">
+      <label><input type="radio" name="vmc" value="oui"> Oui</label>
+      <label><input type="radio" name="vmc" value="non"> Non</label>
+    </div>
+  </div>
+
+</div>
+
+
+<br><br>
+
+<div class="banner-info">
+  PRISES DE MESURES SANS JEUX DE POSE — DÉDUCTION LARGEUR : RÉNO -10 mm L/H | NEUF -30 mm L/ -20 H
+</div>
+
+
+  <!-- SECTION 1: HORIZONTALE -->
+  <div class="section-title">1. RELEVÉ ET CALCUL LARGEUR (COUPE HORIZONTALE)</div>
+  <div class="measure-layout">
+    <div class="schema-wrapper">
+      <div class="schema-inner">
+        <img src="data:image/png;base64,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" alt="Coupe Horizontale">
+        <input type="number" class="overlay-input h-c1" id="img_w1" placeholder="L 1" oninput="syncW('img', 1)">
+        <input type="number" class="overlay-input h-c2" id="img_w2" placeholder="L 2" oninput="syncW('img', 2)">
+        <input type="number" class="overlay-input h-c3" id="img_w3" placeholder="L 3" oninput="syncW('img', 3)">
+      </div>
+    </div>
+
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Cotes brutes (mm)</th>
+            <th style="width:110px; text-align:right;">Mesure</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cote 1 (L 1)</td>
+            <td><input type="number" id="tab_w1" oninput="syncW('tab', 1)"></td>
+          </tr>
+          <tr>
+            <td>Cote 2 (L 2)</td>
+            <td><input type="number" id="tab_w2" oninput="syncW('tab', 2)"></td>
+          </tr>
+          <tr>
+            <td>Cote 3 (L 3)</td>
+            <td><input type="number" id="tab_w3" oninput="syncW('tab', 3)"></td>
+          </tr>
+          <tr class="calc-row">
+            <td>Plus petite (Largeur brute)</td>
+            <td class="val-display" id="w_min">—</td>
+          </tr>
+          <tr>
+            <td>Jeux déduit X (mm)</td>
+            <td><input type="number" id="w_deduct" value="-10" oninput="calcWidth()"></td>
+          </tr>
+          <tr class="final-row">
+            <td>LARGEUR FAB (Brut + X)</td>
+            <td class="val-display" id="w_fab">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<!-- Zone de texte sur 3 lignes -->
+<div style="margin: 15px 0;">
+  <label for="notes-" style="font-weight: bold; display: block; margin-bottom: 5px;">
+    Observations / Notes  :
+  </label>
+  <textarea 
+    id="notes-" 
+    name="notes_" 
+    rows="5" 
+    style="width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; resize: vertical;"
+    placeholder="Saisissez vos remarques ici..."></textarea>
+</div>
+
+<!-- Votre section existante juste en dessous -->
+
+
+  <!-- SECTION 2: VERTICALE -->
+  <div class="section-title">2. RELEVÉ HAUTEUR (COUPE VERTICALE)</div>
+  <div class="measure-layout">
+    <div class="schema-wrapper v-schema-wrap">
+      <div class="schema-inner">
+        <img src="data:image/png;base64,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" alt="Coupe Verticale">
+        <input type="number" class="overlay-input v-h1" id="img_h1" placeholder="H 1" oninput="syncH('img', 1)">
+        <input type="number" class="overlay-input v-h2" id="img_h2" placeholder="H 2" oninput="syncH('img', 2)">
+        <div class="v-d-group">
+          <div class="v-d-row">
+            <span class="v-d-tag">D1</span>
+            <input type="number" id="img_h3" placeholder="H 3" oninput="syncH('img', 3)">
+          </div>
+          <div class="v-d-row">
+            <span class="v-d-tag">D2</span>
+            <input type="number" id="img_h4" placeholder="H 4" oninput="syncH('img', 4)">
+          </div>
+        </div>
+        <input type="number" class="overlay-input v-z" id="img_z" placeholder="H 5" oninput="syncZ('img')">
+      </div>
+    </div>
+
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Prise de cotes (Brut mm)</th>
+            <th style="width:110px; text-align:right;">Mesure</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Hauteur 1</td>
+            <td><input type="number" id="tab_h1" oninput="syncH('tab', 1)"></td>
+          </tr>
+          <tr>
+            <td>Hauteur 2</td>
+            <td><input type="number" id="tab_h2" oninput="syncH('tab', 2)"></td>
+          </tr>
+          <tr>
+            <td>Hauteur 3</td>
+            <td><input type="number" id="tab_h3" oninput="syncH('tab', 3)"></td>
+          </tr>
+          <tr>
+            <td>Hauteur 4</td>
+            <td><input type="number" id="tab_h4" oninput="syncH('tab', 4)"></td>
+          </tr>
+          <tr class="calc-row">
+            <td>Hauteur Totale Brut</td>
+            <td class="val-display" id="h_min">—</td>
+          </tr>
+          <tr>
+            <td>Jeux déduit Y (mm)</td>
+            <td><input type="number" id="h_deduct" value="-10" oninput="calcHeight()"></td>
+          </tr>
+          <tr>
+            <td>Encastr. rail H 5 (mm)</td>
+            <td><input type="number" id="tab_z" value="0" oninput="syncZ('tab')"></td>
+          </tr>
+          <tr class="final-row">
+            <td>HAUTEUR FAB (H + Z)</td>
+            <td class="val-display" id="h_fab">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<!-- Zone de texte sur 3 lignes -->
+<div style="margin: 15px 0;">
+  <label for="notes-" style="font-weight: bold; display: block; margin-bottom: 5px;">
+    Observations / Notes  :
+  </label>
+  <textarea 
+    id="notes-" 
+    name="notes_" 
+    rows="3" 
+    style="width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; resize: vertical;"
+    placeholder="Saisissez vos remarques ici..."></textarea>
+</div>
+
+<!-- Votre section existante juste en dessous -->
+
+  <!-- FINITIONS -->
+  <div class="section-title">3. FINITIONS ET HABILLAGES ASSOCIÉS</div>
+  <table class="finitions-table">
+    <thead>
+      <tr>
+        <th style="width:180px;">Élément</th>
+        <th>G (Gauche)</th>
+        <th>D (Droite)</th>
+        <th>H (Haut)</th>
+        <th>B (Bas)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>CJ Int. :</strong></td>
+        <td><input type="text"></td>
+        <td><input type="text"></td>
+        <td><input type="text"></td>
+        <td><input type="text"></td>
+      </tr>
+      <tr>
+        <td><strong>Habillage Ext. :</strong></td>
+        <td><input type="text"></td>
+        <td><input type="text"></td>
+        <td><input type="text"></td>
+        <td><input type="text"></td>
+      </tr>
+      <tr>
+        <td><strong>Complémentaire :</strong></td>
+        <td colspan="4"><input type="text"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- CROQUIS -->
+  <div class="section-title">4. CROQUIS / OBSERVATIONS</div>
+  <div class="sketch-controls">
+    <span>Couleur :</span>
+    <button type="button" class="color-btn active" style="background:#0f172a;" onclick="setColor('#0f172a', this)" title="Noir"></button>
+    <button type="button" class="color-btn" style="background:#dc2626;" onclick="setColor('#dc2626', this)" title="Rouge"></button>
+    <button type="button" class="color-btn" style="background:#2563eb;" onclick="setColor('#2563eb', this)" title="Bleu"></button>
+    <button type="button" class="btn btn-reset" style="padding:4px 10px; font-size:12px; margin-left:auto;" onclick="clearCanvas()">Effacer croquis</button>
+  </div>
+  <canvas id="sketchCanvas" width="904" height="170"></canvas>
+</div>
+
+<!-- PAGE 2: ANNEXE PHOTO -->
+<div class="page page-2 no-photo" id="page2">
+  <h1>
+    <span>Annexe Photo Chantier</span>
+    <span style="font-size:12px; font-weight:600; color:#64748b;">PAGE 2</span>
+  </h1>
+
+  <div class="header-grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="field-group">
+      <label>Client :</label>
+      <input type="text" id="client_p2" readonly="" style="background:#f8fafc;">
+    </div>
+    <div class="field-group">
+      <label>Repère :</label>
+      <input type="text" id="repere_p2" readonly="" style="background:#f8fafc;">
+    </div>
+  </div>
+
+  <div class="photo-actions">
+    <label class="btn btn-print" style="cursor:pointer;">
+      📷 Prendre une photo
+      <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="loadPhoto(event)">
+    </label>
+    <label class="btn btn-reset" style="cursor:pointer;">
+      🖼 Choisir une image
+      <input type="file" accept="image/*" style="display:none;" onchange="loadPhoto(event)">
+    </label>
+    <button type="button" class="btn btn-reset" onclick="removePhoto()">Supprimer la photo</button>
+  </div>
+
+  <p class="no-print-hint" id="photoHint" style="font-size:12px; color:#64748b; margin:4px 0 10px 0;">
+    Cette 2ème page ne s'imprimera pas tant qu'aucune photo n'est ajoutée.
+  </p>
+
+  <div class="photo-preview-box">
+    <span id="noPhotoText" style="color:#94a3b8; font-size:14px;">Aucune photo sélectionnée.</span>
+    <img id="photoPreview" alt="Photo chantier">
+  </div>
+
+<div class="field-group">
+  <label for="commentaire">COMMENTAIRE :</label>
+  <textarea 
+    id="commentaire" 
+    rows="1" 
+    placeholder="Saisir remarque..." 
+    oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'">
+  </textarea>
+</div>
+
+
+<script>
+  document.getElementById('date').valueAsDate = new Date();
+
+  function syncHeader() {
+    document.getElementById('client_p2').value = document.getElementById('client').value;
+    document.getElementById('repere_p2').value = document.getElementById('repere').value;
+  }
+
+  function updatePose() {
+    const pose = document.querySelector('input[name="pose"]:checked').value;
+    document.getElementById('w_deduct').value = (pose === 'RENO') ? -10 : -20;
+    calcWidth();
+  }
+
+  function syncW(source, idx) {
+    const val = document.getElementById(source + '_w' + idx).value;
+    const target = (source === 'img') ? 'tab' : 'img';
+    document.getElementById(target + '_w' + idx).value = val;
+    calcWidth();
+  }
+
+  function calcWidth() {
+    const vals = [1, 2, 3]
+      .map(i => parseFloat(document.getElementById('tab_w' + i).value))
+      .filter(v => !isNaN(v) && v > 0);
+
+    if (vals.length === 0) {
+      document.getElementById('w_min').textContent = '—';
+      document.getElementById('w_fab').textContent = '—';
+      return;
+    }
+    const minW = Math.min(...vals);
+    const deduct = parseFloat(document.getElementById('w_deduct').value) || 0;
+    document.getElementById('w_min').textContent = minW + ' mm';
+    document.getElementById('w_fab').textContent = (minW + deduct) + ' mm';
+  }
+
+  function syncH(source, idx) {
+    const val = document.getElementById(source + '_h' + idx).value;
+    const target = (source === 'img') ? 'tab' : 'img';
+    document.getElementById(target + '_h' + idx).value = val;
+    calcHeight();
+  }
+
+  function syncZ(source) {
+    const val = document.getElementById(source + '_z').value;
+    const target = (source === 'img') ? 'tab' : 'img';
+    document.getElementById(target + '_z').value = val;
+    calcHeight();
+  }
+
+   function calcHeight() {
+    const vals = [1, 2, 3, 4]
+      .map(i => parseFloat(document.getElementById('tab_h' + i).value))
+      .filter(v => !isNaN(v) && v > 0);
+
+    if (vals.length === 0) {
+      document.getElementById('h_min').textContent = '—';
+      document.getElementById('h_fab').textContent = '—';
+      return;
+    }
+    const sumH = vals.reduce((acc, v) => acc + v, 0);
+    const deduct = parseFloat(document.getElementById('h_deduct').value) || 0;
+    const railZ = parseFloat(document.getElementById('tab_z').value) || 0;
+    document.getElementById('h_min').textContent = sumH + ' mm';
+    document.getElementById('h_fab').textContent = (sumH + deduct + railZ) + ' mm';
+  }
+
+  // Sketch Canvas
+  const canvas = document.getElementById('sketchCanvas');
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+  let strokeColor = '#0f172a';
+
+  function resizeCanvas() {
+    const ratio = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * ratio;
+    canvas.height = rect.height * ratio;
+    ctx.scale(ratio, ratio);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = strokeColor;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function setColor(color, btn) {
+    strokeColor = color;
+    ctx.strokeStyle = color;
+    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  canvas.addEventListener('mousedown', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+  window.addEventListener('mouseup', () => drawing = false);
+
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, {passive:false});
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, {passive:false});
+  window.addEventListener('touchend', () => drawing = false);
+
+  function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // Photo Upload
+  function loadPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = document.getElementById('photoPreview');
+      img.src = e.target.result;
+      img.style.display = 'block';
+      document.getElementById('noPhotoText').style.display = 'none';
+      const p2 = document.getElementById('page2');
+      p2.classList.remove('no-photo');
+      p2.classList.add('has-photo');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removePhoto() {
+    const img = document.getElementById('photoPreview');
+    img.src = '';
+    img.style.display = 'none';
+    document.getElementById('noPhotoText').style.display = 'block';
+    const p2 = document.getElementById('page2');
+    p2.classList.remove('has-photo');
+    p2.classList.add('no-photo');
+  }
+
+  function resetForm() {
+    if (!confirm('Voulez-vous vraiment réinitialiser toute la feuille de métrage ?')) return;
+    document.querySelectorAll('input[type="text"], input[type="number"]').forEach(el => {
+      if (el.id === 'w_deduct' || el.id === 'h_deduct') el.value = -10;
+      else if (el.id === 'tab_z') el.value = 0;
+      else el.value = '';
+    });
+    document.querySelector('input[name="pose"][value="RENO"]').checked = true;
+    document.getElementById('date').valueAsDate = new Date();
+    calcWidth();
+    calcHeight();
+    clearCanvas();
+    removePhoto();
+  }
+</script>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document imprimable</title>
+  <style>
+    /* Style du bouton optimisé pour le tactile (tablette) */
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #0066cc;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation; /* Évite le délai tactile de 300ms sur tablette */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-print:active {
+      background-color: #004c99;
+      transform: scale(0.98);
+    }
+
+    /* Règles spécifiques lors de l'impression ou de l'export PDF */
+    @media print {
+      /* Cache le bouton et les éléments inutiles sur le PDF final */
+      .no-print {
+        display: none !important;
+      }
+
+      /* Assure que les couleurs et arrière-plans s'impriment correctement */
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        margin: 0;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Export PDF Tablette</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      color: #1f2937;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    /* Barre d'actions optimisée pour le tactile sur tablette */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-print.secondary {
+      background-color: #4b5563;
+    }
+
+    .btn-print:active {
+      opacity: 0.85;
+      transform: scale(0.98);
+    }
+
+    /* Style de la zone imprimable */
+    .document-box {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 24px;
+      background: #ffffff;
+    }
+
+    /* --- RÈGLES D'IMPRESSION / PDF --- */
+    @media print {
+      @page {
+        margin: 15mm; /* Marges propres sur le PDF */
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* Cache toujours les éléments marqués .no-print */
+      .no-print {
+        display: none !important;
+      }
+
+      /* Mode "Zone spécifique uniquement" activé via JS */
+      body.print-zone-only * {
+        visibility: hidden;
+      }
+
+      body.print-zone-only #zone-a-imprimer,
+      body.print-zone-only #zone-a-imprimer * {
+        visibility: visible;
+      }
+
+      body.print-zone-only #zone-a-imprimer {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Télécharger PDF sur tablette</title>
+  <!-- Bibliothèque permettant de créer le PDF directement en JavaScript -->
+  <script src="https://cloudflare.com"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .btn-pdf {
+      padding: 16px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #16a34a;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-pdf:disabled {
+      background-color: #9ca3af;
+    }
+
+    #contenu-pdf {
+      margin-top: 20px;
+      padding: 24px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Export PDF Tablette</title>
+  <!-- Lien exact vers la bibliothèque html2pdf -->
+  <script src="https://cloudflare.com"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .btn-pdf {
+      padding: 16px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #16a34a;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-pdf:disabled {
+      background-color: #9ca3af;
+    }
+
+    #contenu-pdf {
+      margin-top: 20px;
+      padding: 24px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #ffffff;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      #contenu-pdf { border: none; padding: 0; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Export PDF Autonome</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 700px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 16px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+      background: #0066cc;
+      border: none;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    #zone-texte {
+      margin-top: 20px;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <button type="button" class="btn" id="btn-pdf">
+    📄 Télécharger / Ouvrir le PDF
+  </button>
+
+  <div id="zone-texte">
+    <h1>Mon Document</h1>
+    <p>Ceci est un exemple de texte qui sera converti en fichier PDF sur votre tablette.</p>
+  </div>
+
+  <script>
+    document.getElementById('btn-pdf').addEventListener('click', function () {
+      // 1. Récupère le texte de la zone et nettoie les accents pour le format PDF standard
+      const texteBrut = document.getElementById('zone-texte').innerText;
+      const lignes = texteBrut
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // Retire les accents
+        .replace(/[()\\]/g, '\\$&')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length > 0);
+
+      // 2. Construit le contenu interne du PDF
+      let contenuStream = "BT\n/F1 14 Tf\n50 780 Td\n20 TL\n";
+      lignes.forEach(ligne => {
+        contenuStream += `(${ligne}) Tj\nT*\n`;
+      });
+      contenuStream += "ET";
+
+      // 3. Assemble la structure officielle d'un fichier PDF 1.4
+      const objets = [
+        "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
+        `4 0 obj\n<< /Length ${contenuStream.length} >>\nstream\n${contenuStream}\nendstream\nendobj\n`,
+        "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
+      ];
+
+      let pdf = "%PDF-1.4\n";
+      const offsets =;
+      objets.forEach(obj => {
+        offsets.push(pdf.length);
+        pdf += obj;
+      });
+
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objets.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += String(offsets[i]).padStart(10, '0') + " 00000 n \n";
+      }
+      pdf += `trailer\n<< /Size ${objets.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+      // 4. Ouvre ou télécharge le PDF sur tablette
+      const blob = new Blob([pdf], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      
+      // Tente d'abord l'ouverture dans un nouvel onglet (idéal sur iPad Safari pour le bouton Partager -> Enregistrer dans Fichiers)
+      const fenetre = window.open(url, '_blank');
+      if (!fenetre) {
+        // Si les pop-ups sont bloquées, force le téléchargement direct
+        const lien = document.createElement('a');
+        lien.href = url;
+        lien.download = 'document.pdf';
+        document.body.appendChild(lien);
+        lien.click();
+        document.body.removeChild(lien);
+      }
+    });
+  </script>
+
+</body>
+</html>
+
+
+</body>
+</html>
+
+
+</body>
+</html>
+
+
+</body>
+</html>
+
+
+</body>
+</html>
