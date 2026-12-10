@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Feuille de Métrage Interactive — Menuiserie</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      margin: 20px;
+      color: #222;
+    }
+    .toolbar {
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid #999;
+      background-color: #f4f4f4;
+      border-radius: 4px;
+    }
+    button:hover {
+      background-color: #e2e2e2;
+    }
+    h1 {
+      font-size: 18px;
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 5px;
+      margin-bottom: 15px;
+    }
+    h2 {
+      font-size: 14px;
+      background-color: #eee;
+      padding: 5px 8px;
+      border-left: 4px solid #333;
+      margin-top: 15px;
+      margin-bottom: 8px;
+    }
+    .grid-info {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 20px;
+      margin-bottom: 12px;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .field-row label {
+      font-weight: bold;
+      min-width: 130px;
+    }
+    input[type="text"], input[type="date"], input[type="number"], select {
+      flex: 1;
+      padding: 4px 6px;
+      border: 1px solid #bbb;
+      border-radius: 3px;
+      font-size: 13px;
+    }
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+    }
+    th, td {
+      border: 1px solid #999;
+      padding: 5px 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #f0f0f0;
+    }
+    .obs-box {
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+    .obs-box label {
+      font-weight: bold;
+      font-size: 12px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .obs-box textarea {
+      width: 100%;
+      box-sizing: border-box;
+      resize: none;
+      border: 1px solid #999;
+      padding: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .banniere {
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      font-weight: bold;
+      padding: 6px;
+      margin: 12px 0;
+      font-size: 12px;
+    }
+    .result-cell {
+      font-weight: bold;
+      background-color: #f9f9f9;
+    }
+    canvas {
+      border: 1px solid #999;
+      width: 100%;
+      height: 160px;
+      cursor: crosshair;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .page-break {
+      page-break-before: always;
+      margin-top: 30px;
+      border-top: 2px dashed #ccc;
+      padding-top: 15px;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      .page-break {
+        border-top: none;
+        padding-top: 0;
+        margin-top: 0;
+      }
+      body {
+        margin: 10px;
+      }
+      input, select, textarea {
+        border: 1px solid #666;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar no-print">
+    <button type="button" onclick="resetForm()">🔄 Réinitialiser</button>
+    <button type="button" onclick="window.print()">🖨 Imprimer / Enregistrer en PDF</button>
+  </div>
+
+  <form id="metrageForm">
+    <h1>Feuille de Métrage — Menuiserie RELEVÉ CHANTIER</h1>
+
+    <div class="grid-info">
+      <div class="field-row"><label>Client :</label><input type="text" name="client"></div>
+      <div class="field-row"><label>Date :</label><input type="date" name="date"></div>
+      <div class="field-row"><label>Repère :</label><input type="text" name="repere"></div>
+      <div class="field-row"><label>Menuiserie :</label><input type="text" name="menuiserie"></div>
+      <div class="field-row"><label>Ouverture & Option :</label><input type="text" name="ouverture"></div>
+      <div class="field-row"><label>Quantité :</label><input type="number" name="quantite" min="1" value="1"></div>
+      <div class="field-row"><label>Couleur :</label><input type="text" name="couleur"></div>
+      <div class="field-row"><label>Type verre :</label><input type="text" name="verre"></div>
+      <div class="field-row"><label>Hauteur HP :</label><input type="text" name="hauteur_hp"></div>
+    </div>
+
+    <div class="radio-group">
+      <strong>TYPE DE POSE :</strong>
+      <label><input type="radio" name="type_pose" value="RENO" checked onchange="updateDeductions()"> RÉNO (Déduction largeur -10 mm)</label>
+      <label><input type="radio" name="type_pose" value="NEUF" onchange="updateDeductions()"> NEUF (Déduction largeur -20/-30 mm)</label>
+    </div>
+
+    <div class="grid-info">
+      <div class="field-row">
+        <label>Détail pose :</label>
+        <select name="detail_pose">
+          <option value="">-- Choisir --</option>
+          <option value="Applique">Applique</option>
+          <option value="Tunnel Int">Tunnel Int</option>
+          <option value="Tunnel Milieu">Tunnel Milieu</option>
+          <option value="Tunnel Ext">Tunnel Ext</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>Dépose Totale :</label>
+        <select name="depose_totale">
+          <option value="">-- Choisir --</option>
+          <option value="OUI">OUI</option>
+          <option value="NON">NON</option>
+          <option value="Bas UNIQUEMENT">Bas UNIQUEMENT</option>
+          <option value="Découpes Bouchons">Découpes Bouchons</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>Support :</label>
+        <select name="support">
+          <option value="">-- Choisir --</option>
+          <option value="Bois">Bois</option>
+          <option value="Béton">Béton</option>
+          <option value="Acier">Acier</option>
+        </select>
+      </div>
+      <div class="radio-group">
+        <strong>SENS :</strong>
+        <label><input type="radio" name="sens" value="TG"> TG</label>
+        <label><input type="radio" name="sens" value="TD"> TD</label>
+        <strong style="margin-left: 10px;">VMC :</strong>
+        <label><input type="radio" name="vmc" value="Oui"> Oui</label>
+        <label><input type="radio" name="vmc" value="Non"> Non</label>
+      </div>
+    </div>
+
+    <div class="banniere">
+      PRISES DE MESURES SANS JEUX DE POSE — DÉDUCTION LARGEUR : RÉNO -10 mm L/H | NEUF -30 mm L / -20 mm H
+    </div>
+
+    <h2>1. RELEVÉ ET CALCUL LARGEUR (COUPE HORIZONTALE)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Cotes brutes (mm)</th>
+          <th>Mesure (mm)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Cote 1 (L 1)</td>
+          <td><input type="number" id="l1" oninput="calcLargeur()"></td>
+        </tr>
+        <tr>
+          <td>Cote 2 (L 2)</td>
+          <td><input type="number" id="l2" oninput="calcLargeur()"></td>
+        </tr>
+        <tr>
+          <td>Cote 3 (L 3)</td>
+          <td><input type="number" id="l3" oninput="calcLargeur()"></td>
+        </tr>
+        <tr>
+          <td class="result-cell">Plus petite (Largeur brute)</td>
+          <td class="result-cell" id="l_brute">—</td>
+        </tr>
+        <tr>
+          <td>Jeux déduit X (mm)</td>
+          <td><input type="number" id="jeux_x" value="-10" oninput="calcLargeur()"></td>
+        </tr>
+        <tr>
+          <td class="result-cell">LARGEUR FAB (L + X)</td>
+          <td class="result-cell" id="l_fab">—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Case à écrire sur 3 lignes ajoutée sous le tableau Cotes brutes -->
+    <div class="obs-box">
+      <label for="obs-largeur">Observations / Notes largeur :</label>
+      <textarea id="obs-largeur" name="obs_largeur" rows="3"></textarea>
+    </div>
+
+    <h2>2. RELEVÉ HAUTEUR (COUPE VERTICALE)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Prise de cotes (Brut mm)</th>
+          <th>Mesure (mm)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Hauteur 1</td>
+          <td><input type="number" id="h1" oninput="calcHauteur()"></td>
+        </tr>
+        <tr>
+          <td>Hauteur 2</td>
+          <td><input type="number" id="h2" oninput="calcHauteur()"></td>
+        </tr>
+        <tr>
+          <td>Hauteur 3 D3</td>
+          <td><input type="number" id="h3" oninput="calcHauteur()"></td>
+        </tr>
+        <tr>
+          <td>Hauteur 4 D4</td>
+          <td><input type="number" id="h4" oninput="calcHauteur()"></td>
+        </tr>
+        <tr>
+          <td class="result-cell">Hauteur Totale Brut (Plus petite)</td>
+          <td class="result-cell" id="h_brute">—</td>
+        </tr>
+        <tr>
+          <td>Jeux déduit Y (mm)</td>
+          <td><input type="number" id="jeux_y" value="-10" oninput="calcHauteur()"></td>
+        </tr>
+        <tr>
+          <td>Encastr. rail Z (mm)</td>
+          <td><input type="number" id="encastr_z" value="0" oninput="calcHauteur()"></td>
+        </tr>
+        <tr>
+          <td class="result-cell">HAUTEUR FAB (H + Z + Y)</td>
+          <td class="result-cell" id="h_fab">—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. FINITIONS ET HABILLAGES ASSOCIÉS</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Élément</th>
+          <th>G (Gauche)</th>
+          <th>D (Droite)</th>
+          <th>H (Haut)</th>
+          <th>B (Bas)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>CJ Int. :</strong></td>
+          <td><input type="text" name="cj_g"></td>
+          <td><input type="text" name="cj_d"></td>
+          <td><input type="text" name="cj_h"></td>
+          <td><input type="text" name="cj_b"></td>
+        </tr>
+        <tr>
+          <td><strong>Habillage Ext. :</strong></td>
+          <td><input type="text" name="hab_g"></td>
+          <td><input type="text" name="hab_d"></td>
+          <td><input type="text" name="hab_h"></td>
+          <td><input type="text" name="hab_b"></td>
+        </tr>
+        <tr>
+          <td><strong>Complémentaire :</strong></td>
+          <td><input type="text" name="comp_g"></td>
+          <td><input type="text" name="comp_d"></td>
+          <td><input type="text" name="comp_h"></td>
+          <td><input type="text" name="comp_b"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. CROQUIS / OBSERVATIONS</h2>
+    <div class="no-print" style="margin-bottom: 6px; display: flex; align-items: center; gap: 10px;">
+      <label>Couleur : <input type="color" id="penColor" value="#000000"></label>
+      <button type="button" onclick="clearCanvas()">Effacer croquis</button>
+    </div>
+    <canvas id="croquisCanvas" width="750" height="160"></canvas>
+    <div class="obs-box">
+      <textarea name="obs_generales" rows="3" placeholder="Observations générales..."></textarea>
+    </div>
+
+    <div class="page-break" id="page2">
+      <h1>Annexe Photo Chantier PAGE 2</h1>
+      <div class="no-print" style="margin-bottom: 10px;">
+        <input type="file" id="photoInput" accept="image/*" onchange="previewPhoto(event)">
+        <button type="button" onclick="removePhoto()">Supprimer la photo</button>
+      </div>
+      <p id="photoStatus" style="font-style: italic; color: #666;">Aucune photo sélectionnée.</p>
+      <img id="photoPreview" style="max-width: 100%; max-height: 500px; display: none; margin-bottom: 10px; border: 1px solid #ccc;">
+      <div class="obs-box">
+        <label>COMMENTAIRE :</label>
+        <textarea name="commentaire_photo" rows="3"></textarea>
+      </div>
+    </div>
+  </form>
+
+  <script>
+    function updateDeductions() {
+      const pose = document.querySelector('input[name="type_pose"]:checked').value;
+      const jeuxX = document.getElementById('jeux_x');
+      const jeuxY = document.getElementById('jeux_y');
+      if (pose === 'RENO') {
+        jeuxX.value = -10;
+        jeuxY.value = -10;
+      } else {
+        jeuxX.value = -30;
+        jeuxY.value = -20;
+      }
+      calcLargeur();
+      calcHauteur();
+    }
+
+    function calcLargeur() {
+      const vals = ['l1', 'l2', 'l3']
+        .map(id => parseFloat(document.getElementById(id).value))
+        .filter(v => !isNaN(v));
+      const minL = vals.length ? Math.min(...vals) : null;
+      document.getElementById('l_brute').textContent = minL !== null ? minL + ' mm' : '—';
+      const x = parseFloat(document.getElementById('jeux_x').value) || 0;
+      document.getElementById('l_fab').textContent = minL !== null ? (minL + x) + ' mm' : '—';
+    }
+
+    function calcHauteur() {
+      const vals = ['h1', 'h2', 'h3', 'h4']
+        .map(id => parseFloat(document.getElementById(id).value))
+        .filter(v => !isNaN(v));
+      const minH = vals.length ? Math.min(...vals) : null;
+      document.getElementById('h_brute').textContent = minH !== null ? minH + ' mm' : '—';
+      const y = parseFloat(document.getElementById('jeux_y').value) || 0;
+      const z = parseFloat(document.getElementById('encastr_z').value) || 0;
+      document.getElementById('h_fab').textContent = minH !== null ? (minH + z + y) + ' mm' : '—';
+    }
+
+    const canvas = document.getElementById('croquisCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    canvas.addEventListener('mousedown', e => {
+      drawing = true;
+      ctx.beginPath();
+      ctx.moveTo(e.offsetX, e.offsetY);
+    });
+    canvas.addEventListener('mousemove', e => {
+      if (!drawing) return;
+      ctx.strokeStyle = document.getElementById('penColor').value;
+      ctx.lineWidth = 2;
+      ctx.lineTo(e.offsetX, e.offsetY);
+      ctx.stroke();
+    });
+    canvas.addEventListener('mouseup', () => drawing = false);
+    canvas.addEventListener('mouseleave', () => drawing = false);
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function previewPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById('photoPreview');
+        img.src = e.target.result;
+        img.style.display = 'block';
+        document.getElementById('photoStatus').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto() {
+      document.getElementById('photoInput').value = '';
+      const img = document.getElementById('photoPreview');
+      img.src = '';
+      img.style.display = 'none';
+      document.getElementById('photoStatus').style.display = 'block';
+    }
+
+    function resetForm() {
+      document.getElementById('metrageForm').reset();
+      clearCanvas();
+      removePhoto();
+      updateDeductions();
+    }
+  </script>
+
+</body>
+</html>
