@@ -364,6 +364,31 @@
     display: none;
   }
 
+
+  /* Bouton PDF plus accessible sur tablette et mobile */
+  @media screen and (max-width: 900px) {
+    .toolbar {
+      position: sticky;
+      top: 8px;
+      z-index: 100;
+      justify-content: center;
+      padding: 8px;
+      background: rgba(241,245,249,0.96);
+      border-radius: 10px;
+    }
+    .btn {
+      min-height: 48px;
+      padding: 12px 18px;
+      font-size: 15px;
+      touch-action: manipulation;
+    }
+    .btn-print {
+      flex: 1;
+      justify-content: center;
+      max-width: 460px;
+    }
+  }
+
   @media print {
     body {
       background: #fff;
@@ -406,7 +431,7 @@
 
 <div class="toolbar">
   <button class="btn btn-reset" onclick="resetForm()">🔄 Réinitialiser</button>
-  <button class="btn btn-print" onclick="window.print()">🖨 Imprimer / Enregistrer en PDF</button>
+  <button type="button" class="btn btn-print" onclick="printSheet()" aria-label="Créer ou enregistrer la feuille en PDF">📄 Créer / Enregistrer en PDF</button>
 </div>
 
 <!-- PAGE 1 -->
@@ -1008,364 +1033,13 @@
     clearCanvas();
     removePhoto();
   }
+  // Ouvre la fenêtre d'impression du navigateur. Sur tablette, choisissez
+  // « Enregistrer en PDF » (Android) ou Partager > Enregistrer dans Fichiers (iPad).
+  function printSheet() {
+    window.focus();
+    window.print();
+  }
 </script>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document imprimable</title>
-  <style>
-    /* Style du bouton optimisé pour le tactile (tablette) */
-    .btn-print {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 14px 24px;
-      font-size: 16px;
-      font-weight: 600;
-      color: #ffffff;
-      background-color: #0066cc;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      touch-action: manipulation; /* Évite le délai tactile de 300ms sur tablette */
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .btn-print:active {
-      background-color: #004c99;
-      transform: scale(0.98);
-    }
-
-    /* Règles spécifiques lors de l'impression ou de l'export PDF */
-    @media print {
-      /* Cache le bouton et les éléments inutiles sur le PDF final */
-      .no-print {
-        display: none !important;
-      }
-
-      /* Assure que les couleurs et arrière-plans s'impriment correctement */
-      body {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        margin: 0;
-        padding: 0;
-      }
-    }
-  </style>
-</head>
-<body>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Export PDF Tablette</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      line-height: 1.5;
-      color: #1f2937;
-      max-width: 800px;
-      margin: 20px auto;
-      padding: 0 16px;
-    }
-
-    /* Barre d'actions optimisée pour le tactile sur tablette */
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .btn-print {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 14px 22px;
-      font-size: 16px;
-      font-weight: 600;
-      color: #ffffff;
-      background-color: #2563eb;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .btn-print.secondary {
-      background-color: #4b5563;
-    }
-
-    .btn-print:active {
-      opacity: 0.85;
-      transform: scale(0.98);
-    }
-
-    /* Style de la zone imprimable */
-    .document-box {
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      padding: 24px;
-      background: #ffffff;
-    }
-
-    /* --- RÈGLES D'IMPRESSION / PDF --- */
-    @media print {
-      @page {
-        margin: 15mm; /* Marges propres sur le PDF */
-      }
-
-      body {
-        margin: 0;
-        padding: 0;
-        max-width: 100%;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      /* Cache toujours les éléments marqués .no-print */
-      .no-print {
-        display: none !important;
-      }
-
-      /* Mode "Zone spécifique uniquement" activé via JS */
-      body.print-zone-only * {
-        visibility: hidden;
-      }
-
-      body.print-zone-only #zone-a-imprimer,
-      body.print-zone-only #zone-a-imprimer * {
-        visibility: visible;
-      }
-
-      body.print-zone-only #zone-a-imprimer {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        border: none;
-        padding: 0;
-      }
-    }
-  </style>
-</head>
-<body>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Télécharger PDF sur tablette</title>
-  <!-- Bibliothèque permettant de créer le PDF directement en JavaScript -->
-  <script src="https://cloudflare.com"></script>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 800px;
-      margin: 20px auto;
-      padding: 0 16px;
-    }
-
-    .btn-pdf {
-      padding: 16px 24px;
-      font-size: 16px;
-      font-weight: 600;
-      color: #ffffff;
-      background-color: #16a34a;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .btn-pdf:disabled {
-      background-color: #9ca3af;
-    }
-
-    #contenu-pdf {
-      margin-top: 20px;
-      padding: 24px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      background-color: #ffffff;
-    }
-  </style>
-</head>
-<body>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Export PDF Tablette</title>
-  <!-- Lien exact vers la bibliothèque html2pdf -->
-  <script src="https://cloudflare.com"></script>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 800px;
-      margin: 20px auto;
-      padding: 0 16px;
-    }
-
-    .btn-pdf {
-      padding: 16px 24px;
-      font-size: 16px;
-      font-weight: 600;
-      color: #ffffff;
-      background-color: #16a34a;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .btn-pdf:disabled {
-      background-color: #9ca3af;
-    }
-
-    #contenu-pdf {
-      margin-top: 20px;
-      padding: 24px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      background-color: #ffffff;
-    }
-
-    @media print {
-      .no-print { display: none !important; }
-      #contenu-pdf { border: none; padding: 0; margin: 0; }
-    }
-  </style>
-</head>
-<body>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Export PDF Autonome</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 700px;
-      margin: 24px auto;
-      padding: 0 16px;
-    }
-    .btn {
-      display: inline-block;
-      padding: 16px 24px;
-      font-size: 16px;
-      font-weight: bold;
-      color: #fff;
-      background: #0066cc;
-      border: none;
-      border-radius: 8px;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    #zone-texte {
-      margin-top: 20px;
-      padding: 20px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-    }
-  </style>
-</head>
-<body>
-
-  <button type="button" class="btn" id="btn-pdf">
-    📄 Télécharger / Ouvrir le PDF
-  </button>
-
-  <div id="zone-texte">
-    <h1>Mon Document</h1>
-    <p>Ceci est un exemple de texte qui sera converti en fichier PDF sur votre tablette.</p>
-  </div>
-
-  <script>
-    document.getElementById('btn-pdf').addEventListener('click', function () {
-      // 1. Récupère le texte de la zone et nettoie les accents pour le format PDF standard
-      const texteBrut = document.getElementById('zone-texte').innerText;
-      const lignes = texteBrut
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // Retire les accents
-        .replace(/[()\\]/g, '\\$&')
-        .split('\n')
-        .map(l => l.trim())
-        .filter(l => l.length > 0);
-
-      // 2. Construit le contenu interne du PDF
-      let contenuStream = "BT\n/F1 14 Tf\n50 780 Td\n20 TL\n";
-      lignes.forEach(ligne => {
-        contenuStream += `(${ligne}) Tj\nT*\n`;
-      });
-      contenuStream += "ET";
-
-      // 3. Assemble la structure officielle d'un fichier PDF 1.4
-      const objets = [
-        "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
-        "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
-        "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
-        `4 0 obj\n<< /Length ${contenuStream.length} >>\nstream\n${contenuStream}\nendstream\nendobj\n`,
-        "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
-      ];
-
-      let pdf = "%PDF-1.4\n";
-      const offsets =;
-      objets.forEach(obj => {
-        offsets.push(pdf.length);
-        pdf += obj;
-      });
-
-      const xrefPos = pdf.length;
-      pdf += `xref\n0 ${objets.length + 1}\n0000000000 65535 f \n`;
-      for (let i = 1; i < offsets.length; i++) {
-        pdf += String(offsets[i]).padStart(10, '0') + " 00000 n \n";
-      }
-      pdf += `trailer\n<< /Size ${objets.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
-
-      // 4. Ouvre ou télécharge le PDF sur tablette
-      const blob = new Blob([pdf], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      
-      // Tente d'abord l'ouverture dans un nouvel onglet (idéal sur iPad Safari pour le bouton Partager -> Enregistrer dans Fichiers)
-      const fenetre = window.open(url, '_blank');
-      if (!fenetre) {
-        // Si les pop-ups sont bloquées, force le téléchargement direct
-        const lien = document.createElement('a');
-        lien.href = url;
-        lien.download = 'document.pdf';
-        document.body.appendChild(lien);
-        lien.click();
-        document.body.removeChild(lien);
-      }
-    });
-  </script>
-
-</body>
-</html>
-
-
-</body>
-</html>
-
-
-</body>
-</html>
-
-
-</body>
-</html>
-
 
 </body>
 </html>
